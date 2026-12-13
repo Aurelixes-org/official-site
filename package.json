@@ -1,0 +1,15 @@
+{
+  "name": "@aurelix/marketing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.13.0 <25"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:preview": "MARKETING_INDEXABLE=false node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "test": "node --test scripts/site.test.mjs"
+  }
+}

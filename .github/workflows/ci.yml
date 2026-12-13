@@ -1,0 +1,27 @@
+name: Verify Static Site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Build and test marketing site
+        run: |
+          node scripts/build.mjs
+          node --test scripts/site.test.mjs

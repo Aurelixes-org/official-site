@@ -42,18 +42,18 @@ npm test
 4. Cloudflare Pages 检测到根目录 `404.html` 后会自动启用静态 404 模式，不触发 SPA 回落。
 5. 预览部署使用 `build:preview`（或 `MARKETING_INDEXABLE=false`），生产部署使用默认 `build`，不得将 `noindex` 带入生产产物。
 
-## 通过 Git 集成部署到 Cloudflare Pages
+## 通过 Git 集成部署到 Cloudflare Workers（Static Assets）
 
-在 Cloudflare Dashboard 中选择 **Create application → From Git repository → Connect GitHub** 连接本仓库，按以下参数配置：
+在 Cloudflare Dashboard 中选择 **Create application → From Git repository → Connect GitHub** 连接本仓库，静态输出目录已通过根目录的 `wrangler.jsonc`（`assets.directory: "./dist"`）声明，Cloudflare 构建配置保持默认即可：
 
 - **Production branch**：`main`
 - **Build command**：`npm run build`
-- **Build output directory**：`dist`
-- **Node 版本**：仓库根目录已包含 `.node-version`（`24.13.0`），也可在环境变量中显式设置 `NODE_VERSION=24.13.0`
+- **Deploy command**：`npx wrangler deploy`
+- **Root directory**：`/`
 - **Preview 环境变量**：建议为 Preview 环境设置 `MARKETING_INDEXABLE=false`，构建时会自动输出 `noindex`、`Disallow: /` 以及 `_headers`（`X-Robots-Tag: noindex, nofollow`），防止预览域名被搜索引擎收录
-- **自定义域名**：在项目设置中绑定 `aurelixes.com`
+- **自定义域名**：在项目 **Settings → Domains & Routes** 中绑定 `aurelixes.com`
 
 ### 说明
 
-- 构建产物根目录自带 `404.html`，Cloudflare Pages 会自动启用静态 404 模式，不会触发 SPA 回落。
+- `wrangler.jsonc` 已配置 `html_handling: "force-trailing-slash"` 与 `not_found_handling: "404-page"`，自动将无尾部斜杠路径规范重定向到带尾部斜杠路径，并在未知路径返回 HTTP `404` + `/404.html`。
 - GitHub Actions（`.github/workflows/ci.yml`）会在 push 到 `main` 和 PR 时自动执行构建与路由测试校验，无需配置任何 Cloudflare Secrets。

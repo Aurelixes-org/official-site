@@ -3,11 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Aurelix — 轻量且稳定的节点订阅服务</title>
+    <title>Aurelix Xray 节点订阅｜VLESS、VMess、Trojan</title>
     <meta
       name="description"
-      content="Aurelix：轻量且稳定，提供独立或非独立IP方案。在客户中心管理订阅与流量，公开查看计费规则。"
+      content="基于 Xray-core 的多协议节点订阅，支持 VLESS、VMess 和 Trojan，提供共享 IP 与独立 IP 套餐。流量按 UTC 自然月统计，超额不自动扣费。"
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Aurelix" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="Aurelix Xray 节点订阅｜VLESS、VMess、Trojan" />
+    <meta
+      property="og:description"
+      content="基于 Xray-core 的多协议节点订阅，支持 VLESS、VMess 和 Trojan，提供共享 IP 与独立 IP 套餐。流量按 UTC 自然月统计，超额不自动扣费。"
+    />
+    <meta property="og:url" content="{{SITE_URL}}/" />
     {{ROBOTS_META}} {{CANONICAL_TAG}} {{HREFLANG_TAGS}}
     <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
     <link rel="icon" href="/brand/icon-32.png" sizes="32x32" type="image/png" />
@@ -24,13 +33,15 @@
             "alternateName": ["Aurelixes", "aurelixes.com"],
             "url": "{{SITE_URL}}/",
             "logo": "{{SITE_URL}}/brand/icon-180.png",
-            "email": "mailto:aurelixes@gmail.com"
+            "email": "mailto:aurelixes@gmail.com",
+            "sameAs": ["https://github.com/Aurelixes-org"]
           },
           {
             "@type": "WebSite",
             "@id": "{{SITE_URL}}/#website",
             "name": "Aurelix",
             "alternateName": "Aurelixes",
+            "description": "基于 Xray-core 的多协议节点订阅服务，支持 VLESS、VMess 和 Trojan，提供共享 IP 与独立 IP 套餐。",
             "url": "{{SITE_URL}}/",
             "inLanguage": ["zh-CN", "en"],
             "publisher": { "@id": "{{SITE_URL}}/#organization" }
@@ -64,6 +75,7 @@
         </a>
 
         <nav class="site-nav" aria-label="主导航">
+          <a class="nav-link" href="/clients/">客户端</a>
           <a class="nav-link" href="/billing/">计费说明</a>
           <a class="nav-link" href="/en/" lang="en" hreflang="en">EN</a>
           <a class="nav-portal" href="https://portal.aurelixes.com/?utm_source=marketing">客户中心</a>
@@ -75,8 +87,10 @@
       <section class="hero">
         <div class="container">
           <div class="hero-inner">
-            <h1>Aurelix</h1>
-            <p class="hero-lead">轻量且稳定，提供独立或非独立IP方案。尽情选择如何遇见外面的世界，祝你美好每一天。</p>
+            <h1>基于 Xray-core 的多协议节点订阅</h1>
+            <p class="hero-lead">
+              支持 VLESS、VMess 和 Trojan，提供共享 IP 与独立 IP 套餐。在客户中心选择你的客户端，复制对应的订阅链接或下载配置。
+            </p>
             <div class="actions">
               <a class="button button-primary" href="/billing/">查看计费说明</a>
               <a class="button button-secondary" href="https://portal.aurelixes.com/?utm_source=marketing">进入客户中心</a>
@@ -89,12 +103,13 @@
         <div class="container">
           <div class="overview-grid">
             <article class="overview-item">
-              <h2>设备怎么用</h2>
-              <p class="overview-summary">登录客户中心获取套餐专属订阅链接，导入客户端即可更新节点配置。</p>
-              <p class="overview-detail">
-                面板按客户端格式提供订阅地址、二维码和配置下载，涵盖 VLESS、VMess 与 Trojan 协议。
+              <h2>客户端兼容</h2>
+              <p class="overview-summary">
+                适配 macOS、Windows、iOS 与 Android 常见客户端，包括 Clash Verge Rev、Shadowrocket、Surge、Happ、v2rayN
+                和 v2rayNG。
               </p>
-              <a class="inline-link" href="https://portal.aurelixes.com/?utm_source=marketing">前往客户中心</a>
+              <p class="overview-detail">具体可用协议和导入方式以客户中心为准，支持订阅链接、二维码与配置下载。</p>
+              <a class="inline-link" href="/clients/">查看支持客户端与导入说明</a>
             </article>
 
             <article class="overview-item">
@@ -122,6 +137,7 @@
         <p class="footer-meta">© 2026 <a href="/">Aurelix</a> — 我们信赖你会负责任地使用代理服务。</p>
         <nav class="footer-nav" aria-label="页脚导航">
           <a href="/">首页</a>
+          <a href="/clients/">客户端</a>
           <a href="/billing/">计费说明</a>
           <a href="/terms/">服务条款</a>
           <a href="/privacy/">隐私政策</a>

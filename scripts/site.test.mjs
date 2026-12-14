@@ -34,8 +34,10 @@ test('production build serves bilingual pages, hreflang, robots.txt, sitemap.xml
     assert.equal(home.status, 200);
     assert.match(home.headers['content-type'] ?? '', /^text\/html/i);
     assert.match(home.text, /<html lang="zh-CN">/);
-    assert.match(home.text, /<h1>Aurelix<\/h1>/);
-    assert.match(home.text, /轻量且稳定，提供独立或非独立IP方案。尽情选择如何遇见外面的世界，祝你美好每一天。/);
+    assert.match(home.text, /<h1>基于 Xray-core 的多协议节点订阅<\/h1>/);
+    assert.match(home.text, /支持 VLESS、VMess 和 Trojan，提供共享 IP 与独立 IP 套餐。/);
+    assert.match(home.text, /Clash Verge Rev、Shadowrocket、Surge、Happ、v2rayN/);
+    assert.match(home.text, /超额不自动扣费/);
     assert.match(home.text, /我们信赖你会负责任地使用代理服务/);
     assert.match(home.text, /<link rel="canonical" href="https:\/\/aurelixes\.com\/" \/>/);
     assert.match(home.text, /<link rel="alternate" hreflang="en" href="https:\/\/aurelixes\.com\/en\/" \/>/);
@@ -49,6 +51,7 @@ test('production build serves bilingual pages, hreflang, robots.txt, sitemap.xml
     assert.equal(homeLd['@graph'][0]['@type'], 'Organization');
     assert.equal(homeLd['@graph'][0].name, 'Aurelix');
     assert.ok(homeLd['@graph'][0].alternateName.includes('Aurelixes'));
+    assert.ok(homeLd['@graph'][0].sameAs.includes('https://github.com/Aurelixes-org'));
     assert.equal(homeLd['@graph'][1]['@type'], 'WebSite');
     assert.equal(homeLd['@graph'][1].alternateName, 'Aurelixes');
     assert.equal(homeLd['@graph'][1].url, 'https://aurelixes.com/');
@@ -56,7 +59,10 @@ test('production build serves bilingual pages, hreflang, robots.txt, sitemap.xml
     const enHome = await requestRoute(tempDir, '/en/');
     assert.equal(enHome.status, 200);
     assert.match(enHome.text, /<html lang="en">/);
-    assert.match(enHome.text, /<h1>Aurelix<\/h1>/);
+    assert.match(enHome.text, /<h1>Xray-powered proxy subscriptions<\/h1>/);
+    assert.match(enHome.text, /Connect via VLESS, VMess, or Trojan with a shared or dedicated IP plan\./);
+    assert.match(enHome.text, /Clash Verge Rev, Shadowrocket, Surge, Happ, v2rayN, and v2rayNG/);
+    assert.match(enHome.text, /no automatic overage charges/i);
     assert.match(enHome.text, /We rely on you to use the proxy service responsibly\./);
     assert.match(enHome.text, /<link rel="canonical" href="https:\/\/aurelixes\.com\/en\/" \/>/);
     assert.match(enHome.text, /<link rel="alternate" hreflang="zh-CN" href="https:\/\/aurelixes\.com\/" \/>/);
@@ -65,7 +71,24 @@ test('production build serves bilingual pages, hreflang, robots.txt, sitemap.xml
     assert.ok(enHomeLdMatch, 'Expected JSON-LD script on en home page');
     const enHomeLd = JSON.parse(enHomeLdMatch[1]);
     assert.equal(enHomeLd['@graph'][0].url, 'https://aurelixes.com/');
+    assert.ok(enHomeLd['@graph'][0].sameAs.includes('https://github.com/Aurelixes-org'));
     assert.equal(enHomeLd['@graph'][1].alternateName, 'Aurelixes');
+
+    const clients = await requestRoute(tempDir, '/clients/');
+    assert.equal(clients.status, 200);
+    assert.match(clients.text, /<h1>支持客户端与协议<\/h1>/);
+    assert.match(clients.text, /<link rel="canonical" href="https:\/\/aurelixes\.com\/clients\/" \/>/);
+    assert.match(clients.text, /<link rel="alternate" hreflang="en" href="https:\/\/aurelixes\.com\/en\/clients\/" \/>/);
+    assert.match(clients.text, /Clash Verge Rev/);
+    assert.match(clients.text, /Shadowrocket/);
+
+    const enClients = await requestRoute(tempDir, '/en/clients/');
+    assert.equal(enClients.status, 200);
+    assert.match(enClients.text, /<h1>Supported Clients &amp; Protocols<\/h1>/);
+    assert.match(enClients.text, /<link rel="canonical" href="https:\/\/aurelixes\.com\/en\/clients\/" \/>/);
+    assert.match(enClients.text, /<link rel="alternate" hreflang="zh-CN" href="https:\/\/aurelixes\.com\/clients\/" \/>/);
+    assert.match(enClients.text, /Clash Verge Rev/);
+    assert.match(enClients.text, /Shadowrocket/);
 
     const billing = await requestRoute(tempDir, '/billing/');
     assert.equal(billing.status, 200);
@@ -108,10 +131,12 @@ test('production build serves bilingual pages, hreflang, robots.txt, sitemap.xml
     assert.match(enPrivacy.text, /aurelixes@gmail\.com/);
 
     for (const [fromPath, toPath] of [
+      ['/clients', '/clients/'],
       ['/billing', '/billing/'],
       ['/terms', '/terms/'],
       ['/privacy', '/privacy/'],
       ['/en', '/en/'],
+      ['/en/clients', '/en/clients/'],
       ['/en/billing', '/en/billing/'],
       ['/en/terms', '/en/terms/'],
       ['/en/privacy', '/en/privacy/'],
@@ -132,10 +157,12 @@ test('production build serves bilingual pages, hreflang, robots.txt, sitemap.xml
     assert.match(sitemap.headers['content-type'] ?? '', /^application\/xml/i);
     for (const loc of [
       'https://aurelixes.com/',
+      'https://aurelixes.com/clients/',
       'https://aurelixes.com/billing/',
       'https://aurelixes.com/terms/',
       'https://aurelixes.com/privacy/',
       'https://aurelixes.com/en/',
+      'https://aurelixes.com/en/clients/',
       'https://aurelixes.com/en/billing/',
       'https://aurelixes.com/en/terms/',
       'https://aurelixes.com/en/privacy/',
@@ -147,7 +174,7 @@ test('production build serves bilingual pages, hreflang, robots.txt, sitemap.xml
     const missing = await requestRoute(tempDir, '/definitely-missing-page-98765');
     assert.equal(missing.status, 404);
     assert.match(missing.text, /页面不存在/);
-    assert.doesNotMatch(missing.text, /轻量且稳定/);
+    assert.doesNotMatch(missing.text, /基于 Xray-core 的多协议节点订阅/);
 
     const traversal = await requestRoute(tempDir, '/../package.json');
     assert.equal(traversal.status, 404);

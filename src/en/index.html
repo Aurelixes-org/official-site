@@ -3,11 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Aurelix — Lightweight, Reliable Node Subscription Service</title>
+    <title>Aurelix | Xray Proxy Subscriptions for VLESS, VMess &amp; Trojan</title>
     <meta
       name="description"
-      content="Aurelix: lightweight and reliable, with dedicated or shared IP plans. Manage subscriptions and traffic in the Customer Portal and review public billing rules."
+      content="Xray-core proxy subscriptions supporting VLESS, VMess, and Trojan with shared or dedicated IP plans. Monthly UTC traffic billing with no automatic overage charges."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Aurelix" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Aurelix | Xray Proxy Subscriptions for VLESS, VMess &amp; Trojan" />
+    <meta
+      property="og:description"
+      content="Xray-core proxy subscriptions supporting VLESS, VMess, and Trojan with shared or dedicated IP plans. Monthly UTC traffic billing with no automatic overage charges."
+    />
+    <meta property="og:url" content="{{SITE_URL}}/en/" />
     {{ROBOTS_META}} {{CANONICAL_TAG}} {{HREFLANG_TAGS}}
     <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
     <link rel="icon" href="/brand/icon-32.png" sizes="32x32" type="image/png" />
@@ -24,13 +33,15 @@
             "alternateName": ["Aurelixes", "aurelixes.com"],
             "url": "{{SITE_URL}}/",
             "logo": "{{SITE_URL}}/brand/icon-180.png",
-            "email": "mailto:aurelixes@gmail.com"
+            "email": "mailto:aurelixes@gmail.com",
+            "sameAs": ["https://github.com/Aurelixes-org"]
           },
           {
             "@type": "WebSite",
             "@id": "{{SITE_URL}}/#website",
             "name": "Aurelix",
             "alternateName": "Aurelixes",
+            "description": "Xray-core proxy subscriptions supporting VLESS, VMess, and Trojan with shared or dedicated IP plans.",
             "url": "{{SITE_URL}}/",
             "inLanguage": ["zh-CN", "en"],
             "publisher": { "@id": "{{SITE_URL}}/#organization" }
@@ -64,6 +75,7 @@
         </a>
 
         <nav class="site-nav" aria-label="Primary navigation">
+          <a class="nav-link" href="/en/clients/">Clients</a>
           <a class="nav-link" href="/en/billing/">Billing</a>
           <a class="nav-link" href="/" lang="zh-CN" hreflang="zh-CN">中文</a>
           <a class="nav-portal" href="https://portal.aurelixes.com/?utm_source=marketing">Customer Portal</a>
@@ -75,10 +87,10 @@
       <section class="hero">
         <div class="container">
           <div class="hero-inner">
-            <h1>Aurelix</h1>
+            <h1>Xray-powered proxy subscriptions</h1>
             <p class="hero-lead">
-              Lightweight and reliable, with dedicated or shared IP plans. Choose how you meet the world outside, and
-              have a great day.
+              Connect via VLESS, VMess, or Trojan with a shared or dedicated IP plan. Choose your client in the Customer
+              Portal to copy a subscription link or download its configuration.
             </p>
             <div class="actions">
               <a class="button button-primary" href="/en/billing/">View billing rules</a>
@@ -92,15 +104,16 @@
         <div class="container">
           <div class="overview-grid">
             <article class="overview-item">
-              <h2>Using your devices</h2>
+              <h2>Client compatibility</h2>
               <p class="overview-summary">
-                Sign in to the Customer Portal to copy your plan subscription URL and import it into your client.
+                Aurelix provides configurations for Clash Verge Rev, Shadowrocket, Surge, Happ, v2rayN, and v2rayNG
+                across macOS, Windows, iOS, and Android.
               </p>
               <p class="overview-detail">
-                The portal generates client-specific links, QR codes, and config downloads covering VLESS, VMess, and
-                Trojan.
+                Available protocols and setup options vary by client, with subscription URLs, QR codes, and config
+                downloads in the Customer Portal.
               </p>
-              <a class="inline-link" href="https://portal.aurelixes.com/?utm_source=marketing">Go to Customer Portal</a>
+              <a class="inline-link" href="/en/clients/">View supported clients &amp; setup</a>
             </article>
 
             <article class="overview-item">
@@ -138,6 +151,7 @@
         </p>
         <nav class="footer-nav" aria-label="Footer navigation">
           <a href="/en/">Home</a>
+          <a href="/en/clients/">Clients</a>
           <a href="/en/billing/">Billing</a>
           <a href="/en/terms/">Terms</a>
           <a href="/en/privacy/">Privacy</a>

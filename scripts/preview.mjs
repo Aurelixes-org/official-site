@@ -17,18 +17,22 @@ const MIME_TYPES = {
 };
 
 const CANONICAL_REDIRECTS = {
+  '/clients': '/clients/',
   '/billing': '/billing/',
   '/terms': '/terms/',
   '/privacy': '/privacy/',
   '/en': '/en/',
+  '/en/clients': '/en/clients/',
   '/en/billing': '/en/billing/',
   '/en/terms': '/en/terms/',
   '/en/privacy': '/en/privacy/',
   '/index.html': '/',
+  '/clients/index.html': '/clients/',
   '/billing/index.html': '/billing/',
   '/terms/index.html': '/terms/',
   '/privacy/index.html': '/privacy/',
   '/en/index.html': '/en/',
+  '/en/clients/index.html': '/en/clients/',
   '/en/billing/index.html': '/en/billing/',
   '/en/terms/index.html': '/en/terms/',
   '/en/privacy/index.html': '/en/privacy/',

@@ -23,10 +23,12 @@ npm test
 构建产物位于 `dist/`，包含：
 
 - `/` → `index.html`（中文首页）
+- `/clients/` → `clients/index.html`（中文客户端与协议说明）
 - `/billing/` → `billing/index.html`（中文计费说明）
 - `/terms/` → `terms/index.html`（中文服务条款）
 - `/privacy/` → `privacy/index.html`（中文隐私政策）
 - `/en/` → `en/index.html`（English Home）
+- `/en/clients/` → `en/clients/index.html`（English Supported Clients & Protocols）
 - `/en/billing/` → `en/billing/index.html`（English Billing Rules）
 - `/en/terms/` → `en/terms/index.html`（English Terms of Service）
 - `/en/privacy/` → `en/privacy/index.html`（English Privacy Policy）
@@ -37,7 +39,7 @@ npm test
 静态托管层必须遵守以下行为：
 
 1. 不存在的路径返回 HTTP `404`（可使用 `/404.html`），禁止将未知路径、`/robots.txt` 或 `/sitemap.xml` 回落到 `/index.html` 并返回 `200`。
-2. `/billing`、`/terms`、`/privacy`、`/en`、`/en/billing`、`/en/terms`、`/en/privacy` 建议 `301` 重定向至带尾部斜杠的规范路径，与 canonical 和 `sitemap.xml` 保持一致。
+2. `/clients`、`/billing`、`/terms`、`/privacy`、`/en`、`/en/clients`、`/en/billing`、`/en/terms`、`/en/privacy` 建议 `301` 重定向至带尾部斜杠的规范路径，与 canonical 和 `sitemap.xml` 保持一致。
 3. Nginx 示例：`try_files $uri $uri/ =404;` 配合 `error_page 404 /404.html;`。
 4. Cloudflare Pages 检测到根目录 `404.html` 后会自动启用静态 404 模式，不触发 SPA 回落。
 5. 预览部署使用 `build:preview`（或 `MARKETING_INDEXABLE=false`），生产部署使用默认 `build`，不得将 `noindex` 带入生产产物。

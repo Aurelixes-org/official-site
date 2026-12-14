@@ -10,10 +10,12 @@ const brandDir = path.join(srcDir, 'brand');
 const DEFAULT_SITE_URL = 'https://aurelixes.com';
 const PUBLIC_PAGES = [
   { src: 'index.html', routePath: '/', zhPath: '/', enPath: '/en/' },
+  { src: 'clients/index.html', routePath: '/clients/', zhPath: '/clients/', enPath: '/en/clients/' },
   { src: 'billing/index.html', routePath: '/billing/', zhPath: '/billing/', enPath: '/en/billing/' },
   { src: 'terms/index.html', routePath: '/terms/', zhPath: '/terms/', enPath: '/en/terms/' },
   { src: 'privacy/index.html', routePath: '/privacy/', zhPath: '/privacy/', enPath: '/en/privacy/' },
   { src: 'en/index.html', routePath: '/en/', zhPath: '/', enPath: '/en/' },
+  { src: 'en/clients/index.html', routePath: '/en/clients/', zhPath: '/clients/', enPath: '/en/clients/' },
   { src: 'en/billing/index.html', routePath: '/en/billing/', zhPath: '/billing/', enPath: '/en/billing/' },
   { src: 'en/terms/index.html', routePath: '/en/terms/', zhPath: '/terms/', enPath: '/en/terms/' },
   { src: 'en/privacy/index.html', routePath: '/en/privacy/', zhPath: '/privacy/', enPath: '/en/privacy/' },
@@ -86,9 +88,11 @@ export async function buildSite(options = {}) {
 
   await rm(outputDir, { recursive: true, force: true });
   await Promise.all([
+    mkdir(path.join(outputDir, 'clients'), { recursive: true }),
     mkdir(path.join(outputDir, 'billing'), { recursive: true }),
     mkdir(path.join(outputDir, 'terms'), { recursive: true }),
     mkdir(path.join(outputDir, 'privacy'), { recursive: true }),
+    mkdir(path.join(outputDir, 'en', 'clients'), { recursive: true }),
     mkdir(path.join(outputDir, 'en', 'billing'), { recursive: true }),
     mkdir(path.join(outputDir, 'en', 'terms'), { recursive: true }),
     mkdir(path.join(outputDir, 'en', 'privacy'), { recursive: true }),

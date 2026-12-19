@@ -2,13 +2,15 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { offerAssets, offerPages, renderOfferPage } from './offers.mjs';
+
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const srcDir = path.join(appRoot, 'src');
 const distDir = path.join(appRoot, 'dist');
 const brandDir = path.join(srcDir, 'brand');
 
 const DEFAULT_SITE_URL = 'https://aurelixes.com';
-const PUBLIC_PAGES = [
+export const PUBLIC_PAGES = [
   { src: 'index.html', routePath: '/', zhPath: '/', enPath: '/en/' },
   { src: 'clients/index.html', routePath: '/clients/', zhPath: '/clients/', enPath: '/en/clients/' },
   { src: 'billing/index.html', routePath: '/billing/', zhPath: '/billing/', enPath: '/en/billing/' },
@@ -19,6 +21,7 @@ const PUBLIC_PAGES = [
   { src: 'en/billing/index.html', routePath: '/en/billing/', zhPath: '/billing/', enPath: '/en/billing/' },
   { src: 'en/terms/index.html', routePath: '/en/terms/', zhPath: '/terms/', enPath: '/en/terms/' },
   { src: 'en/privacy/index.html', routePath: '/en/privacy/', zhPath: '/privacy/', enPath: '/en/privacy/' },
+  ...offerPages,
 ];
 const BRAND_FILES = ['logo.svg', 'mark.svg', 'icon.svg', 'icon-32.png', 'icon-180.png'];
 
@@ -88,20 +91,13 @@ export async function buildSite(options = {}) {
 
   await rm(outputDir, { recursive: true, force: true });
   await Promise.all([
-    mkdir(path.join(outputDir, 'clients'), { recursive: true }),
-    mkdir(path.join(outputDir, 'billing'), { recursive: true }),
-    mkdir(path.join(outputDir, 'terms'), { recursive: true }),
-    mkdir(path.join(outputDir, 'privacy'), { recursive: true }),
-    mkdir(path.join(outputDir, 'en', 'clients'), { recursive: true }),
-    mkdir(path.join(outputDir, 'en', 'billing'), { recursive: true }),
-    mkdir(path.join(outputDir, 'en', 'terms'), { recursive: true }),
-    mkdir(path.join(outputDir, 'en', 'privacy'), { recursive: true }),
+    ...PUBLIC_PAGES.map((page) => mkdir(path.dirname(path.join(outputDir, page.src)), { recursive: true })),
     mkdir(path.join(outputDir, 'styles'), { recursive: true }),
     mkdir(path.join(outputDir, 'brand'), { recursive: true }),
   ]);
 
   const [pageTemplates, notFoundTemplate] = await Promise.all([
-    Promise.all(PUBLIC_PAGES.map((page) => readFile(path.join(srcDir, page.src), 'utf8'))),
+    Promise.all(PUBLIC_PAGES.map((page) => page.locale ? renderOfferPage(page, siteUrl) : readFile(path.join(srcDir, page.src), 'utf8'))),
     readFile(path.join(srcDir, '404.html'), 'utf8'),
   ]);
 
@@ -128,6 +124,8 @@ export async function buildSite(options = {}) {
     writeFile(path.join(outputDir, 'sitemap.xml'), renderSitemapXml({ siteUrl }), 'utf8'),
     ...(cfHeaders ? [writeFile(path.join(outputDir, '_headers'), cfHeaders, 'utf8')] : []),
     cp(path.join(srcDir, 'styles', 'marketing.css'), path.join(outputDir, 'styles', 'marketing.css')),
+    ...offerAssets.map((file) =>
+      cp(path.join(srcDir, 'offers', file), path.join(outputDir, 'offers', file))),
     ...BRAND_FILES.map((fileName) => cp(path.join(brandDir, fileName), path.join(outputDir, 'brand', fileName))),
   ]);
 

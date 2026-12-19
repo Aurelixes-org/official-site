@@ -3,6 +3,8 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { PUBLIC_PAGES } from './build.mjs';
+
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultDistDir = path.join(appRoot, 'dist');
 
@@ -13,30 +15,15 @@ const MIME_TYPES = {
   '.xml': 'application/xml; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.js': 'text/javascript; charset=utf-8',
   '.ico': 'image/x-icon',
 };
 
-const CANONICAL_REDIRECTS = {
-  '/clients': '/clients/',
-  '/billing': '/billing/',
-  '/terms': '/terms/',
-  '/privacy': '/privacy/',
-  '/en': '/en/',
-  '/en/clients': '/en/clients/',
-  '/en/billing': '/en/billing/',
-  '/en/terms': '/en/terms/',
-  '/en/privacy': '/en/privacy/',
-  '/index.html': '/',
-  '/clients/index.html': '/clients/',
-  '/billing/index.html': '/billing/',
-  '/terms/index.html': '/terms/',
-  '/privacy/index.html': '/privacy/',
-  '/en/index.html': '/en/',
-  '/en/clients/index.html': '/en/clients/',
-  '/en/billing/index.html': '/en/billing/',
-  '/en/terms/index.html': '/en/terms/',
-  '/en/privacy/index.html': '/en/privacy/',
-};
+const canonicalRedirects = new Map();
+for (const { routePath, src } of PUBLIC_PAGES) {
+  if (routePath !== '/') canonicalRedirects.set(routePath.slice(0, -1), routePath);
+  canonicalRedirects.set('/' + src, routePath);
+}
 
 function resolveFilePath(rootDir, pathname) {
   if (pathname === '/') return path.join(rootDir, 'index.html');
@@ -59,8 +46,11 @@ export async function handlePreviewRequest({ rootDir = defaultDistDir, noindexHe
   }
 
   let pathname;
+  let search;
   try {
-    pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://127.0.0.1').pathname);
+    const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+    pathname = decodeURIComponent(url.pathname);
+    search = url.search;
   } catch {
     response.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
     response.end('Bad Request\n');
@@ -69,9 +59,9 @@ export async function handlePreviewRequest({ rootDir = defaultDistDir, noindexHe
 
   const baseHeaders = noindexHeader ? { 'X-Robots-Tag': 'noindex, nofollow' } : {};
 
-  const redirectTarget = CANONICAL_REDIRECTS[pathname];
+  const redirectTarget = canonicalRedirects.get(pathname);
   if (redirectTarget) {
-    response.writeHead(301, { ...baseHeaders, Location: redirectTarget });
+    response.writeHead(301, { ...baseHeaders, Location: redirectTarget + search });
     response.end();
     return;
   }

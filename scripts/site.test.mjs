@@ -201,3 +201,56 @@ test('preview build isolates noindex from production build', async () => {
     await rm(tempDir, { recursive: true, force: true });
   }
 });
+
+test('offers are bilingual, crawlable, shareable and preserve query strings on redirects', async () => {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'aurelix-offers-'));
+  try {
+    await buildSite({ outputDir: tempDir });
+    const sitemap = await requestRoute(tempDir, '/sitemap.xml');
+    for (const base of ['/', '/en/']) {
+      for (const route of [base + 'offers/', base + 'offers/6-months-free/']) {
+        const canonical = 'https://aurelixes.com' + route;
+        const response = await requestRoute(tempDir, route);
+        assert.equal(response.status, 200);
+        assert.ok(response.text.includes(`rel="canonical" href="${canonical}"`));
+        assert.ok(sitemap.text.includes(`<loc>${canonical}</loc>`));
+        assert.equal(response.text.match(/<h1>/g)?.length, 1);
+        for (const key of ['image', 'url', 'type', 'site_name', 'title', 'description']) {
+          assert.ok(response.text.includes(`property="og:${key}"`));
+        }
+        const query = '?utm_source=telegram&utm_content=test%20post';
+        for (const alias of [route.slice(0, -1), route + 'index.html']) {
+          assert.equal((await requestRoute(tempDir, alias + query)).headers.location, route + query);
+        }
+        const imageUrl = response.text.match(/property="og:image" content="([^"]+)"/)[1];
+        const image = await readFile(path.join(tempDir, new URL(imageUrl).pathname));
+        assert.equal(image.readUInt32BE(16), 1200);
+        assert.equal(image.readUInt32BE(20), 630);
+        if (route.includes('6-months-free')) {
+          const graph = JSON.parse(response.text.match(/type="application\/ld\+json">([^<]+)</)[1])['@graph'];
+          const questions = graph.find((entry) => entry['@type'] === 'FAQPage').mainEntity;
+          assert.equal(questions.length, 10);
+          assert.match(response.text, /30 GB/);
+          assert.match(response.text, /100/);
+          assert.match(response.text, /2027 年 1 月 14 日|January 14, 2027/);
+          assert.match(response.text, /全地区可用|All Aurelix service regions/);
+          assert.equal(response.text.match(/href="https:\/\/portal\.aurelixes\.com\/register"/g).length, 2);
+        }
+      }
+    }
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('inactive campaigns keep the detail page without claim links or promotional social images', async () => {
+  const { offerPages, renderOfferPage } = await import('./offers.mjs');
+  for (const page of offerPages.filter((page) => page.campaign)) {
+    for (const status of ['expired', 'upcoming']) {
+      const html = renderOfferPage({ ...page, campaign: { ...page.campaign, status } }, 'https://aurelixes.com');
+      assert.doesNotMatch(html, /portal\.aurelixes\.com\/register|6-months-free\.png|"FAQPage"/);
+      assert.match(html, /aurelix-offers\.png/);
+      assert.ok(html.includes(page.campaign[page.locale].name));
+    }
+  }
+});
